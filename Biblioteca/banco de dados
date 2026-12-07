@@ -1,1 +1,35 @@
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE livros (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(200) NOT NULL,
+    autor VARCHAR(150) NOT NULL,
+    descricao TEXT NOT NULL,
+    capa VARCHAR(255) DEFAULT 'img/modelo.png',
+    destaque BOOLEAN DEFAULT FALSE
+);
+
+
+CREATE TABLE favoritos (
+    usuario_id INT NOT NULL,
+    livro_id INT NOT NULL,
+    salvo_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (usuario_id, livro_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (livro_id) REFERENCES livros(id) ON DELETE CASCADE
+);
+
+
+INSERT INTO livros (titulo, autor, descricao, destaque) VALUES
+('Vozes que Transformam: Caminhos para a Igualdade', 'Ana Martins', 'Uma reflexão sobre igualdade de gênero, respeito e representatividade. Conheça histórias e ideias que ajudam a construir uma sociedade com mais oportunidades e direitos para todas as pessoas.', TRUE),
+('Além dos Estereótipos: Gênero e Sociedade', 'Mariana Costa', 'Uma análise profunda sobre como papéis sociais são construídos e como podemos superá-los.', FALSE),
+('Mulheres que Mudaram o Mundo', 'Clara Oliveira', 'Biografias inspiradoras de mulheres que fizeram história na ciência, arte e política.', FALSE),
+('Igualdade em Debate: Um Futuro sem Barreiras', 'Beatriz Santos', 'Discussões contemporâneas sobre equidade e justiça social no século XXI.', FALSE),
+('ODS 5: Direitos, Respeito e Equidade', 'Instituto Viver Igual', 'Guia prático sobre os Objetivos de Desenvolvimento Sustentável da ONU focados na igualdade de gênero.', FALSE);
 
