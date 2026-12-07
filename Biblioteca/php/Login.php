@@ -1,64 +1,26 @@
+<?php
+require '../conexao/conexao.php';
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblioteca | Login</title>
-    <link rel="stylesheet" href="css/styles.css">
-</head>
-<body>
-    <input type="checkbox" id="theme-toggle" class="theme-toggle" aria-label="Alternar tema">
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
+    $senha = $_POST['senha'] ?? '';
 
-    <div class="site-shell">
-        <header class="site-header">
-            <div class="header-inner">
-                <a href="index.php" class="brand">
-                    <span class="brand-icon">📖</span> Biblioteca
-                </a>
-                <nav class="header-nav">
-                    <a href="login.php" class="nav-login">Login</a>
-                    <a href="cadastro.php" class="button button-small">Cadastro</a>
-                    <label for="theme-toggle" class="theme-button" title="Alternar tema">
-                        <span></span>
-                    </label>
-                </nav>
-            </div>
-        </header>
+    if (!$email || empty($senha)) {
+        header("Location: ../login.php?erro=campos_vazios");
+        exit;
+    }
 
-        <main class="auth-main">
-            <div class="auth-panel">
-                <h1>Bem-vindo</h1>
-                <p class="auth-subtitle">Faça login na sua conta para continuar</p>
+    $stmt = $pdo->prepare("SELECT id, email, senha FROM usuarios WHERE email = ?");
+    $stmt->execute([$email]);
+    $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                <form action="php/login.php" method="POST" class="auth-form">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+    if ($usuario && (password_verify($senha, $usuario['senha']) || $senha === $usuario['senha'])) {
+        $_SESSION['usuario_id'] = $usuario['id'];
+        $_SESSION['usuario_email'] = $usuario['email'];
+        header("Location: ../index.php");
+        exit;
+    }
 
-                    <label for="senha">Senha</label>
-                    <input type="password" id="senha" name="senha" placeholder="Sua senha" required>
-
-                    <button type="submit" class="button auth-submit">Entrar</button>
-                </form>
-
-                <div class="form-divider">Ou continue com</div>
-
-                <button type="button" class="social-button">
-                    <strong>G</strong> Google
-                </button>
-
-                <p class="auth-switch">
-                    Não tem uma conta? <a href="cadastro.php">Cadastre-se</a>
-                </p>
-            </div>
-        </main>
-
-        <footer class="auth-footer">
-            <a href="index.php">← Voltar para a biblioteca</a>
-            <span>Feito por João, Julio e Kauã.</span>
-        </footer>
-    </div>
-
-    <script src="js/app.js"></script>
-</body>
-</html>
+    header("Location: ../login.php?erro=credenciais_invalidas");
+    exit;
+}
